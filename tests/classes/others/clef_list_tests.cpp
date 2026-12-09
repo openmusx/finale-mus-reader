@@ -279,6 +279,23 @@ TEST_CASE("ClefList converts Coda-banner lists in measures spaced by beat chart"
     }
 }
 
+TEST_CASE("ClefList converts Coda-banner positions in a staff's independent time", "[class][clef-list][fixture]")
+{
+    // Staff 2 is independently 2/4 in measures 1 and 2 of a 4/4 score, and 4/4 in measure 3. Its
+    // clefs convert in its own time: half the global Edu at the same offset without a beat chart
+    // (measure 1) and with one (measure 2).
+    const auto result = readFixture("evidence/F263/F263-indtime.mus");
+    for (const auto& [listId, barline, clef, position] : {std::tuple{1, 0, 3, 1634}, std::tuple{2, 0, 3, 817}, std::tuple{3, 3, 0, 1378},
+             std::tuple{4, 3, 0, 689}, std::tuple{5, 0, 3, 530}, std::tuple{6, 0, 3, 588}}) {
+        CAPTURE(listId);
+        const auto list = result.document->getOthers()->getArray<ClefList>(musx::dom::SCORE_PARTID, musx::dom::Cmper(listId));
+        REQUIRE(list.size() == 2);
+        CHECK(list[0]->clefIndex == barline);
+        CHECK(list[1]->clefIndex == clef);
+        CHECK(list[1]->xEduPos == position);
+    }
+}
+
 TEST_CASE("ClefList creates nothing without a stored list", "[class][clef-list][fixture]")
 {
     for (const auto* fixture : {"evidence/F100/F100-clef.mus", "evidence/F2005/F2005-clef-baseline.mus"}) {

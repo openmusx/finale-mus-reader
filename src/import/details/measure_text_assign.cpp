@@ -44,8 +44,9 @@ struct EarlyPlacement
 
 // Before the DCL epoch the horizontal word is an EVPU offset from the measure's left edge. Measured
 // from the first beat instead, a position before it stays an EVPU displacement and any other is
-// converted to Edu through the measure's coordinate conversion with the source chart justification.
-// A measure the document lacks has no spacing, so its offset is kept as stored.
+// converted to Edu through the measure's coordinate conversion with the source chart justification,
+// in the staff's own time when the staff has an independent time signature. A measure the document
+// lacks has no spacing, so its offset is kept as stored.
 void placeHorizontal(const ImportContext& context, const RecordFamilySource& source, const EarlyPlacement& placement)
 {
     auto& target = *placement.target;
@@ -58,7 +59,7 @@ void placeHorizontal(const ImportContext& context, const RecordFamilySource& sou
             target.xDispEvpu = static_cast<musx::dom::Evpu>(fromFirstBeat);
         } else {
             target.xDispEvpu = 0;
-            target.xDispEdu = static_cast<musx::dom::Edu>(std::lround(measure->calcEduFromEvpu(placement.horizontal, justification)));
+            target.xDispEdu = measure->calcEduFromStaffEvpu(target.getCmper1(), placement.horizontal, justification);
             converted = true;
         }
     }

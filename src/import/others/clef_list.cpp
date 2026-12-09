@@ -3,7 +3,6 @@
 
 #include "import/others.h"
 
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -159,11 +158,11 @@ void useBarlineClefOnly(const ImportContext& context, const RecordFamilySource& 
 // A Coda-banner list holds only the mid-measure clefs of the one frame that names it, each placed
 // by its EVPU offset from the measure's left edge. It is converted the way Finale's own upgrade
 // converts it: the clef in effect at the barline becomes incidence 0, and each stored clef follows
-// at the Edu its offset converts to through the measure's spacing. A clef that converts to the
-// barline replaces the barline clef, and a list left with no mid-measure clef is not created: the
-// frame takes that barline clef as its single clef instead. A list no frame names is not created
-// either. Believed: the conversion is exact in a measure without a beat chart and approximate in
-// one with a beat chart.
+// at the Edu its offset converts to through the measure's spacing, in the staff's own time when the
+// staff has an independent time signature. A clef that converts to the barline replaces the barline
+// clef, and a list left with no mid-measure clef is not created: the frame takes that barline clef as
+// its single clef instead. A list no frame names is not created either. Believed: the conversion is
+// exact in a measure without a beat chart and approximate in one with a beat chart.
 void importCodaClefLists(const ImportContext& context, const RecordFamilySource& source)
 {
     const RecordFamilySource frames{&context.index.getDetails(), details::gframe::tag, false, true};
@@ -207,8 +206,7 @@ void importCodaClefLists(const ImportContext& context, const RecordFamilySource&
             std::optional<std::size_t> barlineItemAt;
             for (std::size_t at = 0; at + clefItemWords <= words.size(); at += clefItemWords) {
                 const std::span<const std::int16_t> item(words.data() + at, clefItemWords);
-                const auto edu =
-                    static_cast<musx::dom::Edu>(std::lround(measure->calcEduFromEvpu(item[1], beatChartJustification(context, *measure), true)));
+                const auto edu = measure->calcEduFromStaffEvpu(staffId, item[1], beatChartJustification(context, *measure), true);
                 if (edu <= 0) {
                     barlineClef = static_cast<musx::dom::ClefIndex>(item[0]);
                     barlineItemAt = at;
