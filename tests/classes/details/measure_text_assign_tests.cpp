@@ -239,6 +239,24 @@ TEST_CASE("Finale 3.0 measure text converts its offset through the measure's bea
     }
 }
 
+TEST_CASE("Measure text before the DCL epoch converts in its staff's independent time", "[class][measure-text]")
+{
+    // Staff 2 is independently 2/4 in a 4/4 score. Its texts convert in its own time, without a beat
+    // chart (measure 1) and with one (measure 2), in the Finale 2.6.3 document and its Finale 3.7.2 save.
+    for (const auto* fixture : {"evidence/F263/F263-indtime.mus", "evidence/F372/F372-F263-indtime.mus"}) {
+        CAPTURE(fixture);
+        const auto result = readFixture(fixture);
+        for (const auto& [staff, meas, edu] : {std::tuple{1, 1, 2324}, std::tuple{1, 2, 683}, std::tuple{2, 1, 1177}, std::tuple{2, 2, 317}}) {
+            CAPTURE(staff, meas);
+            const auto assignment = result.document->getDetails()->get<MeasureTextTarget>(
+                musx::dom::SCORE_PARTID, musx::dom::Cmper(staff), musx::dom::Cmper(meas), musx::dom::Inci(0));
+            REQUIRE(assignment);
+            CHECK(assignment->xDispEdu == edu);
+            CHECK(assignment->xDispEvpu == 0);
+        }
+    }
+}
+
 TEST_CASE("Finale 3.0 measure text on a reduced staff divides its vertical offset", "[class][measure-text]")
 {
     const auto result = readFixture("evidence/F300/F300-meatext-pos-staffred.mus");

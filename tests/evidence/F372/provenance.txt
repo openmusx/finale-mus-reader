@@ -495,3 +495,16 @@ F372-tie-alt.mus / .etf / -finale27/F372-tie-alt.musx
     sha256 7d8861e867ee0f5de82b70803b6142f187bb69e3bcc7a219ba1d4a89ad3a0f2c (.etf)
     sha256 eee477498541a424d2e128209d840ea1cf43a5e20f25b354f4dabb3a16a45af7 (.musx)
     Changes Entry 1, Note ID 1 to horizontal offsets 13 and -13 EVPU, vertical adjustment -11 EVPU, contour height 12 EVPU, and frozen upward direction.
+
+F372-F263-indtime.mus / .etf / -finale27/F372-F263-indtime.musx
+    sha256 510b8da6320ce810eb0313e500fb047604e2f0620318c59a9ec97de60d67213f (.mus)
+    sha256 25dc6218152014cf96d692257845391149afc6ea5cc81f31a9663155d1c226ff (.etf)
+    sha256 3c758a1ea4bd1c3c8f5421d997bac8a61b5f25a2323db25976d94675a44bd7b7 (.musx)
+    F263-indtime opened and saved in Finale 3.7.2. Its upgrade stored each clef list
+    with a barline item and Edu positions, but converted the clefs on the
+    independent-time staff in the score's time rather than the staff's. The staff 2
+    clefs in measures 1 and 2 were then moved by hand to approximately their
+    intended positions. The lists store 1634, 1377, 530 on staff 1 and 798, 681, 588
+    on staff 2, which the Finale 27 companion keeps. The `mt` measure texts
+    keep their EVPU offsets (356 and 92 on staff 1, 360 and 88 on staff 2), which
+    the companion stores as `xDispEdu` 2324, 683, 1177, and 317.
