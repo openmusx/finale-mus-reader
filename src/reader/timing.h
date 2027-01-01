@@ -116,6 +116,7 @@ enum class Phase : std::size_t {
     ImportPercussionNoteCodes,
     ImportPercussionNoteInfo,
     ImportPianoBraceBracketOptions,
+    ImportPlaybackOptions,
     ImportPlaybackRouteNames,
     ImportPlaybackRoutes,
     ImportRepeatBackIndividualPositioning,

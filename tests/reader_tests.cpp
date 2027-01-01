@@ -393,6 +393,7 @@ void expectCompleteOptionsPool(const ImportResult& result)
     expectOption<NoteRestOptions>(result);
     expectOption<PageFormatOptions>(result);
     expectOption<PianoBraceBracketOptions>(result);
+    expectOption<PlaybackOptions>(result);
     expectOption<RepeatOptions>(result);
     expectOption<SmartShapeOptions>(result);
     expectOption<StaffOptions>(result);

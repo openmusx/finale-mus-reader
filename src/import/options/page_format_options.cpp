@@ -29,9 +29,11 @@ constexpr std::uint16_t staffHeightSelector = 93;
 constexpr std::uint16_t fileInfoSelector = 10;
 constexpr std::int64_t preAbsoluteStaffHeight = 96 * 16;
 
-bool hasCodaAvoidMarginCollisionFlag(const records::LegacyRecordIndex& index)
+constexpr std::size_t codaCollisionIncidence = 51;
+
+bool hasCodaAvoidMarginCollisionFlag(const records::LegacyRecordIndex& index, const SourceProfile&)
 {
-    return index.getOthers().get(records::packTag("fi"), GLOBALS_CMPER, 0, 51) != nullptr;
+    return storesCodaFileInfoIncidence(index, codaCollisionIncidence);
 }
 
 std::optional<std::int64_t> adjustFirstSystemTop(std::int64_t value, const records::LegacyRecordIndex& index, const SourceProfile&)
@@ -98,7 +100,10 @@ std::optional<std::int64_t> adjustUncompressedFirstSystemTop(
 const FieldMapping codaPageFormatFields[] = {
     CODA_PAGE_FORMAT_FIELDS(pageFormatScore),
     CODA_PAGE_FORMAT_FIELDS(pageFormatParts),
-    MUS_BIT(PageFormatOptionsTarget, "fi", GLOBALS_CMPER, 51, 5, 0, avoidSystemMarginCollisions),
+};
+
+const FieldMapping codaCollisionFields[] = {
+    MUS_BIT(PageFormatOptionsTarget, codaFileInfoTag, GLOBALS_CMPER, codaCollisionIncidence, 5, 0, avoidSystemMarginCollisions),
 };
 
 #undef CODA_PAGE_FORMAT_FIELDS
@@ -368,6 +373,18 @@ const MappingTable& codaPageFormatTable()
         .enumerateTargets = &enumerateOptionsTarget<PageFormatOptionsTarget>,
         .fields = codaPageFormatFields,
         .fieldCount = std::size(codaPageFormatFields)};
+    return table;
+}
+
+const MappingTable& codaCollisionPageFormatTable()
+{
+    static const MappingTable table{.reportPrefix = pageFormatReportPrefix,
+        .epochs = EpochMask::CodaBanner,
+        .applies = &hasCodaAvoidMarginCollisionFlag,
+        .targetKind = TargetKind::OptionsSingleton,
+        .enumerateTargets = &enumerateOptionsTarget<PageFormatOptionsTarget>,
+        .fields = codaCollisionFields,
+        .fieldCount = std::size(codaCollisionFields)};
     return table;
 }
 
@@ -774,7 +791,7 @@ void applyPageFormatBehavior(const ImportContext& context, PageFormatOptionsTarg
             [&]<typename Reporting>(Reporting& reporting) { reporting.template behaviorField<PageFormatOptionsTarget>(member, value); });
     };
 
-    if (context.profile.epoch == FormatEpoch::CodaBanner && !hasCodaAvoidMarginCollisionFlag(context.index)) {
+    if (context.profile.epoch == FormatEpoch::CodaBanner && !hasCodaAvoidMarginCollisionFlag(context.index, context.profile)) {
         // Coda documents with the option carry file-info incidence 51; earlier files do
         // not. Absence is therefore the capability marker, though a damaged later file
         // missing that incidence is indistinguishable and receives the earlier behavior.
@@ -894,15 +911,15 @@ void reportRemainingPageFormatFields(const ImportContext& context, const PageFor
 void importPageFormatOptions(const ImportContext& context)
 {
     applyMappingTables(
-        {&codaPageFormatTable(), &fixedScoreCommonPageFormatTable(), &fixedScoreDifferentFirstPageTable(), &fixedScalarCollisionPageFormatTable(),
-            &fixedPackedCollisionPageFormatTable(), &fixedScoreDclPageFormatTable(), &fixedSystemScalingPageFormatTable(), &fixedStaffHeightTable(),
-            &fixedScoreUncompressedPageFormatTable(), &fixedScorePreFinale35UpperSystemTable(), &fixedScorePreFinale35LowerSystemTable(),
-            &fixedScoreFinale35BigEndianUpperSystemTable(), &fixedScoreFinale35BigEndianLowerSystemTable(),
-            &fixedScoreFinale35LittleEndianUpperSystemTable(), &fixedScoreFinale35LittleEndianLowerSystemTable(), &fixedPartsCommonPageFormatTable(),
-            &fixedPartsBigEndianDimensionsTable(), &fixedPartsLittleEndianDimensionsTable(), &fixedPartsDclPageFormatTable(),
-            &fixedPartsUncompressedPageFormatTable(), &classScorePageFormatTable(), &classSystemScalingPageFormatTable(), &classStaffHeightTable(),
-            &classOuterPageFormatTable(), &classPartsCommonPageFormatTable(), &classPartsBigEndianDimensionsTable(),
-            &classPartsLittleEndianDimensionsTable()},
+        {&codaPageFormatTable(), &codaCollisionPageFormatTable(), &fixedScoreCommonPageFormatTable(), &fixedScoreDifferentFirstPageTable(),
+            &fixedScalarCollisionPageFormatTable(), &fixedPackedCollisionPageFormatTable(), &fixedScoreDclPageFormatTable(),
+            &fixedSystemScalingPageFormatTable(), &fixedStaffHeightTable(), &fixedScoreUncompressedPageFormatTable(),
+            &fixedScorePreFinale35UpperSystemTable(), &fixedScorePreFinale35LowerSystemTable(), &fixedScoreFinale35BigEndianUpperSystemTable(),
+            &fixedScoreFinale35BigEndianLowerSystemTable(), &fixedScoreFinale35LittleEndianUpperSystemTable(),
+            &fixedScoreFinale35LittleEndianLowerSystemTable(), &fixedPartsCommonPageFormatTable(), &fixedPartsBigEndianDimensionsTable(),
+            &fixedPartsLittleEndianDimensionsTable(), &fixedPartsDclPageFormatTable(), &fixedPartsUncompressedPageFormatTable(),
+            &classScorePageFormatTable(), &classSystemScalingPageFormatTable(), &classStaffHeightTable(), &classOuterPageFormatTable(),
+            &classPartsCommonPageFormatTable(), &classPartsBigEndianDimensionsTable(), &classPartsLittleEndianDimensionsTable()},
         context.index, context.profile, context.document, context.report);
     if (const auto pooled = context.document->getOptions()->get<PageFormatOptionsTarget>()) {
         const auto target = std::const_pointer_cast<PageFormatOptionsTarget>(pooled);

@@ -561,6 +561,14 @@ using SourceAdjustment = std::optional<std::int64_t> (*)(std::int64_t value, con
 /// capture pass describing its collection rather than restating that relationship.
 [[nodiscard]] GlobalSelectorWords readGlobalWords(const records::LegacyRecordIndex& index, const SourceProfile& profile, std::uint16_t selector);
 
+inline constexpr std::string_view codaFileInfoTag = "fi";
+
+/// @brief Whether a Coda document's file-info family really reaches an incidence.
+/// @details The oldest files end this family early and can carry leftover rows with the same
+/// identity later in the pool, which the index numbers as further incidences. An incidence is
+/// stored only when an unbroken run of rows leads to it.
+[[nodiscard]] bool storesCodaFileInfoIncidence(const records::LegacyRecordIndex& index, std::size_t incidence);
+
 inline constexpr std::uint16_t codaMigratedPointSizeSelector = 64;
 
 /// @brief Whether a Coda document carries the later point-valued size layout.
