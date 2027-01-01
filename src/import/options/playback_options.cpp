@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "import/options.h"
+#include "import/shared/play_defs_records.h"
 
 #include <array>
 #include <cstddef>
@@ -9,7 +10,6 @@
 #include <iterator>
 #include <memory>
 #include <optional>
-#include <string_view>
 
 #include "musx/musx.h"
 
@@ -29,8 +29,6 @@ constexpr std::uint16_t playbackVelocityCmper = 10;
 constexpr std::uint16_t playbackFigureCmper = 11;
 constexpr std::size_t codaVelocityIncidence = 46;
 constexpr std::size_t codaVelocitySlot = 4;
-constexpr std::string_view playDefsTag = "pd";
-constexpr records::LegacyTag zlibPlayDefsClass = 0x00be;
 
 constexpr const char* playbackReportPrefix = "options.playbackOptions";
 

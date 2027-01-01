@@ -70,6 +70,9 @@ void importFretboardStyles(const ImportContext& context);
 /// @brief Recovers source fret instrument definitions.
 void importFretInstruments(const ImportContext& context);
 
+/// @brief Recovers the selected Human Playback style and its custom settings.
+void importHumanPlaybackOptions(const ImportContext& context);
+
 /// @brief Recovers custom key attributes.
 void importKeyAttributes(const ImportContext& context);
 
@@ -137,6 +140,10 @@ void importPartVoicing(const ImportContext& context);
 
 /// @brief Recovers percussion-map note identities, staff positions, and noteheads.
 void importPercussionNoteInfo(const ImportContext& context);
+
+/// @brief Recovers which kinds of data play back and how playback is synchronized.
+/// @details A document without the record receives the settings that were in effect for it.
+void importPlaybackDataOptions(const ImportContext& context);
 
 /// @brief Recovers stored playback destination names.
 void importPlaybackRouteNames(const ImportContext& context);

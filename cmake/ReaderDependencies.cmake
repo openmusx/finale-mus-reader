@@ -5,7 +5,7 @@ include(FetchContent)
 function(finale_mus_reader_declare_musxdom)
     FetchContent_Declare(musxdom
         GIT_REPOSITORY https://github.com/openmusx/musxdom.git
-        GIT_TAG b61fc875e0b9e3d7469b59022898ecede0c6ad9e
+        GIT_TAG 15e48a4988de7fb3b8e3ceff7875728dab5bcac5
         GIT_SHALLOW FALSE)
 endfunction()
 
