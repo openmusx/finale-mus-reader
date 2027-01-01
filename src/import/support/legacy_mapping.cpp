@@ -257,6 +257,7 @@ const std::vector<RegisteredImporter>& registeredImporters()
         FINALE_MUS_READER_IMPORTER(ImportNoteRestOptions, &options::importNoteRestOptions),
         FINALE_MUS_READER_IMPORTER(ImportPageFormatOptions, &options::importPageFormatOptions),
         FINALE_MUS_READER_IMPORTER(ImportPianoBraceBracketOptions, &options::importPianoBraceBracketOptions),
+        FINALE_MUS_READER_IMPORTER(ImportPlaybackOptions, &options::importPlaybackOptions),
         FINALE_MUS_READER_IMPORTER(ImportRepeatOptions, &options::importRepeatOptions),
         FINALE_MUS_READER_IMPORTER(ImportSmartShapeOptions, &options::importSmartShapeOptions),
         FINALE_MUS_READER_IMPORTER(ImportStaffOptions, &options::importStaffOptions),
@@ -655,6 +656,18 @@ GlobalSelectorWords readNumericGlobalWords(const records::LegacyRecordIndex& ind
         }
     }
     return result;
+}
+
+bool storesCodaFileInfoIncidence(const records::LegacyRecordIndex& index, std::size_t incidence)
+{
+    constexpr std::size_t rowSize = 16;
+    const auto family = index.getOthers().getArray(records::packTag(codaFileInfoTag), GLOBALS_CMPER);
+    if (family.size() <= incidence) {
+        return false;
+    }
+    const auto& first = family.front();
+    const auto& row = family[incidence];
+    return row.blockOffset == first.blockOffset && row.decodedOffset == first.decodedOffset + incidence * rowSize;
 }
 
 GlobalSelectorWords readGlobalWords(const records::LegacyRecordIndex& index, const SourceProfile& profile, std::uint16_t selector)

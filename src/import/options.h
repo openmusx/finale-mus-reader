@@ -96,6 +96,12 @@ void importPageFormatOptions(const ImportContext& context);
 /// @brief Recovers options::PianoBraceBracketOptions.
 void importPianoBraceBracketOptions(const ImportContext& context);
 
+/// @brief Recovers options::PlaybackOptions across all four epochs.
+/// @details Coda-banner documents supply only the tempo, velocity, repeat setting, and SMPTE fields.
+/// Settings a source does not store retain the pinned baseline values, except that a source without
+/// the SMPTE record uses 24 frames per second, and a Coda-banner source without a velocity uses 0.
+void importPlaybackOptions(const ImportContext& context);
+
 /// @brief Recovers the legacy scalar fields of options::RepeatOptions.
 /// @details The document-level staff-list selection has no located legacy field and remains
 /// seeded from the reference document.

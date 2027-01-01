@@ -64,6 +64,7 @@ add_executable(finale_mus_reader_tests
     classes/options/note_rest_options_tests.cpp
     classes/options/page_format_options_tests.cpp
     classes/options/piano_brace_bracket_options_tests.cpp
+    classes/options/playback_options_tests.cpp
     classes/options/repeat_options_tests.cpp
     classes/options/smart_shape_options_tests.cpp
     classes/options/staff_options_tests.cpp

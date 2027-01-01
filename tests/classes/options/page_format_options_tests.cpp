@@ -189,6 +189,26 @@ TEST_CASE("Finale 1 page format populates both modern destinations", "[class]")
         "The Finale 1 collision behavior was not applied");
 }
 
+TEST_CASE("Coda collision avoidance ignores leftover file-info rows", "[class]")
+{
+    const SyntheticRow set{GLOBALS_CMPER, "fi", {0, 0, 0, 0, 0, 1}};
+    for (const auto byteOrder : {ByteOrder::BigEndian, ByteOrder::LittleEndian}) {
+        for (const bool unbroken : {false, true}) {
+            std::vector<SyntheticRow> rows(41, set);
+            if (!unbroken) {
+                rows.push_back({1, "ZZ", {}});
+            }
+            rows.insert(rows.end(), 21, set);
+            ImportReport report(FormatEpoch::CodaBanner);
+            const auto options = importPageFormatOptions(makeContainer(rows, FormatEpoch::CodaBanner, byteOrder), FormatEpoch::CodaBanner, report);
+            expectMapping(options->avoidSystemMarginCollisions == unbroken
+                              && field(report, "options.pageFormatOptions.avoidSystemMarginCollisions").origin
+                                     == (unbroken ? ValueOrigin::LegacyMus : ValueOrigin::LegacyBehavior),
+                "Coda collision avoidance did not distinguish stored rows from leftover rows");
+        }
+    }
+}
+
 TEST_CASE("System scaling and absolute page-format staff height begin with Finale 2002", "[class]")
 {
     const auto rows = pageFormatFixedRows();

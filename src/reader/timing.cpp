@@ -114,6 +114,7 @@ std::string_view phaseName(Phase phase)
     case Phase::ImportPercussionNoteCodes: return "percussion_note_codes";
     case Phase::ImportPercussionNoteInfo: return "percussion_note_info";
     case Phase::ImportPianoBraceBracketOptions: return "piano_brace_bracket_options";
+    case Phase::ImportPlaybackOptions: return "playback_options";
     case Phase::ImportPlaybackRouteNames: return "playback_route_names";
     case Phase::ImportPlaybackRoutes: return "playback_routes";
     case Phase::ImportRepeatBackIndividualPositioning: return "repeat_back_individual_positioning";
