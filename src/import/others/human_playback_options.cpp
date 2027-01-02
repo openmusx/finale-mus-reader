@@ -150,6 +150,10 @@ void importHumanPlaybackOptions(const ImportContext& context)
     }
     // A later document without the record has no Human Playback options object.
     for (const auto& [partId, cmper] : recordKeys(*source)) {
+        // Records under any other comparator hold unrelated data.
+        if (cmper != HumanPlaybackTarget::DocumentCmper) {
+            continue;
+        }
         const auto rows = source->pool->getArray(source->identity, cmper, 0, partId);
         if (auto target = createOthersRecordTarget<HumanPlaybackTarget>(context.document, *source, rows.front(), cmper)) {
             importHumanPlaybackRecord(context, *source, rows, std::move(target));

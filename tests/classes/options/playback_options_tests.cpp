@@ -263,7 +263,7 @@ TEST_CASE("Playback regions before the Finale 2006 form end with an inclusive me
     CHECK(later.options->endEdu == 65538);
 }
 
-TEST_CASE("Playback regions reaching past the document end with the piece", "[class]")
+TEST_CASE("Playback regions keep stored ends past the last measure", "[class]")
 {
     const auto importRegion = [](std::int16_t start, std::int16_t end, const SourceVersion& version, int measureCount) {
         auto rows = playbackRows(ByteOrder::BigEndian);
@@ -274,7 +274,7 @@ TEST_CASE("Playback regions reaching past the document end with the piece", "[cl
     const SourceVersion early{.major = 9};
 
     for (const auto& version : {early, playbackFinale2006}) {
-        for (const std::int16_t end : {std::int16_t{0}, std::int16_t{51}, MUSX_MAX_MEASCMPER}) {
+        for (const std::int16_t end : {std::int16_t{0}, MUSX_MAX_MEASCMPER}) {
             INFO("version " << int(version.major) << " end " << end);
             const auto result = importRegion(1, end, version, 50);
             CHECK(result.options->endMeas == MUSX_MAX_MEASCMPER);
@@ -286,12 +286,16 @@ TEST_CASE("Playback regions reaching past the document end with the piece", "[cl
         CHECK(unset.origin("startMeas") == ValueOrigin::LegacyMusAdjusted);
     }
     // The last measure is inclusive in the early form and exclusive in the later one.
-    CHECK(importRegion(1, 50, early, 50).options->endMeas == MUSX_MAX_MEASCMPER);
+    CHECK(importRegion(1, 50, early, 50).options->endMeas == 51);
     CHECK(importRegion(1, 50, playbackFinale2006, 50).options->endMeas == 50);
     CHECK(importRegion(60, 20, early, 50).options->startMeas == 1);
     CHECK(importRegion(60, 20, playbackFinale2006, 50).options->startMeas == 60);
-    // Without measures there is no last measure to compare with.
-    CHECK(importRegion(60, 70, playbackFinale2006, 0).options->endMeas == 70);
+    CHECK(importRegion(1, 70, early, 50).options->endMeas == 71);
+    const auto past = importRegion(1, 70, playbackFinale2006, 50);
+    CHECK(past.options->endMeas == 70);
+    CHECK(past.options->endEdu != 0);
+    CHECK(past.origin("endMeas") == ValueOrigin::LegacyMus);
+    CHECK(past.origin("endEdu") == ValueOrigin::LegacyMus);
 }
 
 TEST_CASE("Playback options expand unset values and unusable codes", "[class]")

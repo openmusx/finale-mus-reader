@@ -205,6 +205,33 @@ TEST_CASE("Later documents without a Human Playback record have no object", "[cl
     }
 }
 
+TEST_CASE("Only the document's own Human Playback record is recovered", "[class][playback]")
+{
+    HumanPlaybackWords words{};
+    words[6] = 2;
+    HumanPlaybackWords unrelated{};
+    unrelated.fill(0x7fff);
+    const auto rows = [](const HumanPlaybackWords& values, std::uint16_t cmper) {
+        std::vector<SyntheticRow> result(3, SyntheticRow{cmper, "hp", {}});
+        for (std::size_t slot = 0; slot < values.size(); ++slot) {
+            result[slot / 6].words[slot % 6] = values[slot];
+        }
+        return result;
+    };
+    auto both = rows(words, HumanPlayback::DocumentCmper);
+    const auto stray = rows(unrelated, 2);
+    both.insert(both.end(), stray.begin(), stray.end());
+
+    const auto result = importHumanPlayback(makeContainer(both, FormatEpoch::DclLegacy, ByteOrder::BigEndian));
+    REQUIRE(result.options);
+    CHECK(result.options->selectedPreset == HumanPlayback::Preset::Classical);
+    CHECK(result.document->getOthers()->getArray<HumanPlayback>(musx::dom::SCORE_PARTID).size() == 1);
+    CHECK(result.report.diagnostics.empty());
+
+    const auto strayOnly = importHumanPlayback(makeContainer(stray, FormatEpoch::DclLegacy, ByteOrder::BigEndian));
+    CHECK(strayOnly.document->getOthers()->getArray<HumanPlayback>(musx::dom::SCORE_PARTID).empty());
+}
+
 TEST_CASE("Short Human Playback records leave their missing settings off", "[class][playback]")
 {
     const auto result = importHumanPlayback(makeContainer({{1, "hp", {0x0008, 0, 5, 0, 0, 0}}}, FormatEpoch::DclLegacy));
