@@ -71,6 +71,7 @@ std::string_view phaseName(Phase phase)
     case Phase::ImportFretInstruments: return "fret_instruments";
     case Phase::ImportGFrameHolds: return "gframe_holds";
     case Phase::ImportGraceNoteOptions: return "grace_note_options";
+    case Phase::ImportHumanPlaybackOptions: return "human_playback_options";
     case Phase::ImportIndependentStaffDetails: return "independent_staff_details";
     case Phase::ImportKeyAttributes: return "key_attributes";
     case Phase::ImportKeyFormats: return "key_formats";
@@ -114,6 +115,7 @@ std::string_view phaseName(Phase phase)
     case Phase::ImportPercussionNoteCodes: return "percussion_note_codes";
     case Phase::ImportPercussionNoteInfo: return "percussion_note_info";
     case Phase::ImportPianoBraceBracketOptions: return "piano_brace_bracket_options";
+    case Phase::ImportPlaybackDataOptions: return "playback_data_options";
     case Phase::ImportPlaybackOptions: return "playback_options";
     case Phase::ImportPlaybackRouteNames: return "playback_route_names";
     case Phase::ImportPlaybackRoutes: return "playback_routes";

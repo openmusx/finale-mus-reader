@@ -83,6 +83,7 @@ add_executable(finale_mus_reader_tests
     classes/others/frame_tests.cpp
     classes/others/fretboard_tests.cpp
     classes/others/graphic_assignments_tests.cpp
+    classes/others/human_playback_options_tests.cpp
     classes/others/individual_positioning_tests.cpp
     classes/others/marking_category_tests.cpp
     classes/others/measure_expr_assign_tests.cpp
@@ -97,6 +98,7 @@ add_executable(finale_mus_reader_tests
     classes/others/part_globals_tests.cpp
     classes/others/part_voicing_tests.cpp
     classes/others/percussion_note_info_tests.cpp
+    classes/others/playback_data_options_tests.cpp
     classes/others/playback_tests.cpp
     classes/others/repeat_back_tests.cpp
     classes/others/repeat_ending_start_tests.cpp

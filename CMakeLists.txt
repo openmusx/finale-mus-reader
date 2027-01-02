@@ -237,6 +237,7 @@ add_library(finale_mus_reader STATIC
     src/import/others/fretboard_groups.cpp
     src/import/others/fretboard_styles.cpp
     src/import/others/graphic_assignments.cpp
+    src/import/others/human_playback_options.cpp
     src/import/others/individual_positioning.cpp
     src/import/others/layer_attributes.cpp
     src/import/others/marking_category.cpp
@@ -253,6 +254,7 @@ add_library(finale_mus_reader STATIC
     src/import/others/part_voicing.cpp
     src/import/others/percussion_note_info.cpp
     src/import/others/playback.cpp
+    src/import/others/playback_data_options.cpp
     src/import/others/repeat_back.cpp
     src/import/others/repeat_ending_start.cpp
     src/import/others/shape_definitions.cpp

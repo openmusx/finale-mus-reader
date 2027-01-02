@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "import/options.h"
+#include "import/shared/play_defs_records.h"
 
 #include <array>
 #include <cstddef>
@@ -9,7 +10,6 @@
 #include <iterator>
 #include <memory>
 #include <optional>
-#include <string_view>
 
 #include "musx/musx.h"
 
@@ -29,8 +29,6 @@ constexpr std::uint16_t playbackVelocityCmper = 10;
 constexpr std::uint16_t playbackFigureCmper = 11;
 constexpr std::size_t codaVelocityIncidence = 46;
 constexpr std::size_t codaVelocitySlot = 4;
-constexpr std::string_view playDefsTag = "pd";
-constexpr records::LegacyTag zlibPlayDefsClass = 0x00be;
 
 constexpr const char* playbackReportPrefix = "options.playbackOptions";
 
@@ -288,20 +286,19 @@ void normalizePlaybackRegion(const ImportContext& context)
     };
 
     const auto measureCount = context.document->getOthers()->getArray<musx::dom::others::Measure>(musx::dom::SCORE_PARTID).size();
-    const auto pastLastMeasure = [measureCount](musx::dom::MeasCmper measure) {
-        return measureCount > 0 && measure > 0 && static_cast<std::size_t>(measure) > measureCount;
-    };
+    const bool startPastLastMeasure = measureCount > 0 && target.startMeas > 0 && static_cast<std::size_t>(target.startMeas) > measureCount;
     const bool inclusiveEnd = storesInclusivePlaybackEnd(context.profile);
 
-    if (target.startMeas == 0 || (inclusiveEnd && pastLastMeasure(target.startMeas))) {
+    if (target.startMeas == 0 || (inclusiveEnd && startPastLastMeasure)) {
         adjust(target.startMeas, musx::dom::MeasCmper{1}, "startMeas");
     }
 
+    // An end past the last measure is an ordinary stored value; only zero and the maximum mean the end of the piece.
     auto endMeas = target.endMeas;
     if (inclusiveEnd && endMeas != 0 && endMeas != musx::dom::MUSX_MAX_MEASCMPER) {
         ++endMeas;
     }
-    if (endMeas == 0 || pastLastMeasure(endMeas)) {
+    if (endMeas == 0) {
         endMeas = musx::dom::MUSX_MAX_MEASCMPER;
     }
     adjust(target.endMeas, endMeas, "endMeas");
